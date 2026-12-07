@@ -27,11 +27,11 @@ const practicalLabels = {
 const [accessLabel, adviceLabel, faqLabel] = practicalLabels[lang];
 const imagePath = `/gallery/nearby/${place.slug}.webp`;
 const directions = mapUrl(place);
-const manager = place.slug === 'palmeira-harbour'
+const manager = place.manager ?? (place.slug === 'palmeira-harbour'
   ? { name: 'ENAPOR · Direcção do Porto da Palmeira', url: 'https://www.enapor.cv/page/porto-da-palmeira' }
   : ['santa-maria-salt-pans', 'kite-beach'].includes(place.slug)
     ? { name: 'Direção Nacional do Ambiente', url: 'https://sosturmac.iter.es/sitecontent/uploads/2021/09/Dossier_localizac_Aloj_Mod_0CO2_ENP_CV_DEF_PT.pdf#page=54' }
-    : undefined;
+    : undefined);
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'TouristAttraction',
@@ -78,7 +78,7 @@ const schema = {
           <h2 class="font-display text-3xl mb-3">{about}</h2>
           <p>{place.localName} · {place.area}, Sal</p>
           {manager && <p class="mt-2">{managementLabel} · <a class="underline" href={manager.url}>{manager.name}</a></p>}
-          <p class="mt-2"><a class="underline" href={place.protectedArea ? protectedAreas : tourism}>{place.protectedArea ? protectedLabel : source}</a></p>
+          <p class="mt-2"><a class="underline" href={place.source ?? (place.protectedArea ? protectedAreas : tourism)}>{place.protectedArea ? protectedLabel : source}</a></p>
         </section>
         <section>
           <h2 class="font-display text-3xl mb-3">{facts}</h2>
