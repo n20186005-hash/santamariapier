@@ -60,6 +60,7 @@ const area = place.slug === 'serra-negra-reserve'
   : lang === 'zh' ? (chineseAreas[place.area] ?? place.area) : place.area;
 const island = lang === 'zh' ? '萨尔岛' : 'Sal';
 const country = lang === 'zh' ? '佛得角' : 'Cabo Verde';
+const region = place.slug === 'serra-negra-reserve' ? `${area} · ${country}` : `${area} · ${island} · ${country}`;
 const directions = mapUrl(place);
 const schema = {
   '@context': 'https://schema.org',
@@ -90,7 +91,7 @@ const schema = {
       <a class="link-underline text-sm text-emerald" href={`/${lang}/#nearby`}>{nearby}</a>
       <div class="grid md:grid-cols-2 items-center gap-8 mt-5">
         <div>
-          <p class="text-sm text-emerald">{area} · {island} · {country}</p>
+          <p class="text-sm text-emerald">{region}</p>
           <h1 class="font-display text-4xl md:text-6xl mt-2">{name}</h1>
           <p class="mt-4 text-xl text-moss">{visit.tagline[lang]}</p>
           <p class="mt-4 max-w-prose text-sm text-moss"><strong>{hoursLabel}</strong> · {blueEye ? blueEyeHours : hours}</p>
@@ -115,7 +116,7 @@ const schema = {
         </section>
         <section>
           <h2 class="font-display text-3xl mb-3">{about} · {name}</h2>
-          <p>{place.localName} · {area} · {island}</p>
+          <p>{place.localName} · {region}</p>
           <div class="mt-4 rounded-2xl bg-white p-5">
             <h3 class="font-semibold">{managementLabel}</h3>
             <dl class="mt-2">
@@ -131,7 +132,7 @@ const schema = {
             {[
               [localNameLabel, place.localName],
               [typeLabel, type],
-              [regionLabel, `${area} · {island} · {country}`],
+              [regionLabel, `${region}`],
               [visitTimeLabel, duration],
             ].map(([label, value]) => (
               <div><dt class="font-semibold">{label}</dt><dd>{value}</dd></div>
@@ -211,7 +212,7 @@ const schema = {
         </section>
         <section>
           <h2 class="font-display text-3xl mb-3">{directionsLabel}</h2>
-          <p>{place.localName}, {area} · {island} · {country}</p>
+          <p>{place.localName}, {region}</p>
           <a class="underline" href={directions}>{maps} · {name}</a>
         </section>
       </article>
