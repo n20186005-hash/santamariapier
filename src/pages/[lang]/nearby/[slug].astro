@@ -1,0 +1,132 @@
+---
+import { nearbyTips } from '../../../data/nearby-tips';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Footer from '../../../components/Footer.astro';
+import { LANGUAGES, LANG_LABELS, type Lang } from '../../../i18n/utils';
+import { nearbyLabels } from '../../../i18n/nearby';
+import { attractions, mapUrl, photoSource, protectedAreas, tourism } from '../../../data/nearby';
+
+export function getStaticPaths() {
+  return LANGUAGES.flatMap((lang) => attractions.map((place) => ({
+    params: { lang, slug: place.slug },
+    props: { place },
+  })));
+}
+
+const lang = Astro.params.lang as Lang;
+const { place } = Astro.props;
+const [name, introduction, arrival, walk, photo] = place.text[lang];
+const [nearby, about, facts, location, travel, route, photoLabel, reviews, maps, credit, source, protectedLabel, managementLabel, pier] = nearbyLabels[lang];
+const [access, advice, question, answer] = nearbyTips[place.slug][lang];
+const practicalLabels = {
+  zh: ['开放与费用', '游览与住宿建议', '常见问题'], en: ['Access and fees', 'Planning your visit and stay', 'Frequently asked questions'],
+  pt: ['Acesso e preços', 'Dicas de visita e alojamento', 'Perguntas frequentes'], cri: ['Asésu y presu', 'Dika di vizita y alojamentu', 'Pergunta frikuenti'],
+  de: ['Zugang und Eintritt', 'Besuch und Unterkunft', 'Häufige Fragen'], fr: ['Accès et tarifs', 'Visite et hébergement', 'Questions fréquentes'],
+  es: ['Acceso y precios', 'Consejos para la visita y el alojamiento', 'Preguntas frecuentes'], it: ['Accesso e tariffe', 'Consigli per visita e alloggio', 'Domande frequenti'],
+};
+const [accessLabel, adviceLabel, faqLabel] = practicalLabels[lang];
+const imagePath = `/gallery/nearby/${place.slug}.webp`;
+const directions = mapUrl(place);
+const manager = place.slug === 'palmeira-harbour'
+  ? { name: 'ENAPOR · Direcção do Porto da Palmeira', url: 'https://www.enapor.cv/page/porto-da-palmeira' }
+  : ['santa-maria-salt-pans', 'kite-beach'].includes(place.slug)
+    ? { name: 'Direção Nacional do Ambiente', url: 'https://sosturmac.iter.es/sitecontent/uploads/2021/09/Dossier_localizac_Aloj_Mod_0CO2_ENP_CV_DEF_PT.pdf#page=54' }
+    : undefined;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristAttraction',
+  name,
+  alternateName: place.localName,
+  description: introduction,
+  url: new URL(`/${lang}/nearby/${place.slug}/`, Astro.site).href,
+  image: new URL(imagePath, Astro.site).href,
+  hasMap: directions,
+  address: { '@type': 'PostalAddress', addressLocality: place.area, addressRegion: 'Sal', addressCountry: 'CV' },
+};
+---
+<BaseLayout lang={lang} title={`${name} · Sal, Cabo Verde`} description={introduction}>
+  <header class="bg-mist border-b border-black/10">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+      <a href={`/${lang}/`} class="font-display font-semibold">{pier}</a>
+      <nav class="flex flex-wrap gap-1 text-xs">
+        {LANGUAGES.map((l) => (
+          <a href={`/${l}/nearby/${place.slug}/`} lang={l === 'cri' ? 'kea' : l} aria-current={l === lang ? 'page' : undefined}
+             class={`lang-btn px-2.5 py-2 rounded-full ${l === lang ? 'active' : ''}`}>{LANG_LABELS[l]}</a>
+        ))}
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="max-w-7xl mx-auto px-6 py-10 md:py-16">
+      <a class="link-underline text-sm text-emerald" href={`/${lang}/#nearby`}>{nearby}</a>
+      <div class="grid md:grid-cols-2 items-center gap-8 mt-5">
+        <div>
+          <p class="text-sm text-emerald">{place.area} · Sal · Cabo Verde</p>
+          <h1 class="font-display text-4xl md:text-6xl mt-2">{name}</h1>
+          <p class="mt-5 max-w-prose text-moss leading-relaxed">{introduction}</p>
+          <a class="inline-block mt-6 px-5 py-3 rounded-full bg-emerald text-white" href={directions}>{maps}</a>
+        </div>
+        <figure>
+          <img class="aspect-[4/3] w-full rounded-3xl object-cover" src={imagePath} alt={name} fetchpriority="high" />
+          <figcaption class="mt-2 text-xs text-moss"><a class="underline" href={photoSource(place)}>{credit}</a></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="bg-mist">
+      <article class="max-w-4xl mx-auto px-6 py-12 md:py-16 space-y-9 leading-relaxed">
+        <section>
+          <h2 class="font-display text-3xl mb-3">{about}</h2>
+          <p>{place.localName} · {place.area}, Sal</p>
+          {manager && <p class="mt-2">{managementLabel} · <a class="underline" href={manager.url}>{manager.name}</a></p>}
+          <p class="mt-2"><a class="underline" href={place.protectedArea ? protectedAreas : tourism}>{place.protectedArea ? protectedLabel : source}</a></p>
+        </section>
+        <section>
+          <h2 class="font-display text-3xl mb-3">{facts}</h2>
+          <dl class="bg-white rounded-2xl p-5">
+            <dt class="font-semibold">{location}</dt><dd>{place.localName}, {place.area}, Sal, Cabo Verde</dd>
+            <dt class="font-semibold mt-3">{accessLabel}</dt><dd>{access}</dd>
+          </dl>
+        </section>
+        <section>
+          <h2 class="font-display text-3xl mb-3">{adviceLabel}</h2>
+          <p>{advice}</p>
+        </section>
+        <section>
+          <h2 class="font-display text-3xl mb-3">{travel}</h2>
+          <p>{arrival}</p>
+        </section>
+        <section>
+          <h2 class="font-display text-3xl mb-3">{route}</h2>
+          <ol class="list-decimal pl-6 space-y-1">
+            {walk.replace(/[。.]$/, '').split(/[;；]/).map((step) => <li>{step.trim()}</li>)}
+          </ol>
+        </section>
+        <section>
+          <h2 class="font-display text-3xl mb-3">{photoLabel}</h2>
+          <p>{photo}</p>
+        </section>
+        <section>
+          <h2 class="font-display text-3xl mb-3">{reviews}</h2>
+          <a class="underline" href={directions}>{maps} · {name}</a>
+        </section>
+        <section>
+          <h2 class="font-display text-3xl mb-3">{faqLabel}</h2>
+          <details class="rounded-2xl bg-white p-5">
+            <summary class="cursor-pointer font-semibold">{question}</summary>
+            <p class="mt-2">{answer}</p>
+          </details>
+        </section>
+      </article>
+    </div>
+    <section class="max-w-4xl mx-auto px-6 py-12">
+      <h2 class="font-display text-3xl mb-4">{nearby}</h2>
+      <ul class="grid gap-2 sm:grid-cols-2">
+        {attractions.filter((other) => other.slug !== place.slug).map((other) => (
+          <li><a class="underline" href={`/${lang}/nearby/${other.slug}/`}>{other.text[lang][0]}</a></li>
+        ))}
+      </ul>
+    </section>
+  </main>
+  <Footer lang={lang} compact />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+</BaseLayout>

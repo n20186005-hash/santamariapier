@@ -6,7 +6,7 @@ export default defineConfig({
   site: 'https://santamariapier.com',
   i18n: {
     defaultLocale: 'pt',
-    locales: ['zh', 'en', 'cri', 'pt'],
+    locales: ['zh', 'en', 'cri', 'pt', 'de', 'fr', 'es', 'it'],
     routing: {
       prefixDefaultLocale: true,
       redirectToDefaultLocale: false,

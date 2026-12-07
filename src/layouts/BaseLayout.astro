@@ -5,15 +5,16 @@ import { LANG_LABELS, LANGUAGES } from '../i18n/utils';
 
 interface Props { lang: Lang; title: string; description: string; }
 const { lang, title, description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const pathname = Astro.url.pathname.replace(/\/?$/, '/');
+const canonical = new URL(pathname, Astro.site).href;
 const alternates = LANGUAGES.map((l) => {
-  const path = Astro.url.pathname.replace(`/${lang}`, `/${l}`);
-  return { lang: l, href: new URL(path, Astro.site).href };
+  const path = pathname.replace(`/${lang}/`, `/${l}/`);
+  return { lang: l === 'cri' ? 'kea' : l, href: new URL(path, Astro.site).href };
 });
-const xDefaultHref = new URL(Astro.url.pathname.replace(`/${lang}`, '/en/'), Astro.site).href;
+const xDefaultHref = new URL(pathname.replace(`/${lang}/`, '/pt/'), Astro.site).href;
 ---
 <!DOCTYPE html>
-<html lang={lang}>
+<html lang={lang === 'cri' ? 'kea' : lang}>
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
