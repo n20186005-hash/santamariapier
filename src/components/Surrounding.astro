@@ -5,6 +5,7 @@ import { nearbyLabels } from '../i18n/nearby';
 import { surrounding } from '../i18n/translations';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
+const beachGuide = attractions.find((place) => place.slug === 'santa-maria-beach')!;
 const _ = (s: any) => typeof s === 'string' ? s : (s[lang] || s.en || s.pt || '');
 ---
 <section id="nearby" class="bg-[color:var(--color-mist)] py-24 md:py-32">
@@ -12,16 +13,20 @@ const _ = (s: any) => typeof s === 'string' ? s : (s[lang] || s.en || s.pt || ''
     <div class="text-xs uppercase tracking-[0.25em] text-[color:var(--color-emerald)]">08 — {_(surrounding.sectionNum)}</div>
     <h2 class="font-display text-4xl md:text-6xl mt-4 mb-14 max-w-3xl" set:html={_(surrounding.heading)} />
     <div class="grid md:grid-cols-3 gap-5">
-      {surrounding.items.map((card) => (
+      {surrounding.items.map((card, index) => (
         <article class="rounded-3xl bg-white overflow-hidden card-hover">
           <div class="aspect-[4/3] bg-cover bg-center" style={`background-image:url('${card.img}')`}></div>
-          <div class="p-6"><h3 class="font-display text-2xl">{card.title}</h3>
+          <div class="p-6"><h3 class="font-display text-2xl">
+            {index === 0
+              ? <a class="link-underline" href={`/${lang}/nearby/${beachGuide.slug}/`}>{card.title}</a>
+              : card.title}
+          </h3>
           <p class="mt-2 text-[color:var(--color-moss)] text-sm leading-relaxed">{_(card.desc)}</p></div>
         </article>
       ))}
     </div>
     <h3 class="font-display text-3xl mt-12 mb-5">{nearbyLabels[lang][0]}</h3>
-    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label={nearbyLabels[lang][0]}>
       {attractions.map((place) => (
         <li><a class="block rounded-2xl bg-white p-4 card-hover" href={`/${lang}/nearby/${place.slug}/`}>{place.text[lang][0]}</a></li>
       ))}

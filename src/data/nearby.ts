@@ -7,9 +7,9 @@ type Attraction = {
   area: string;
   image: string;
   photoPage?: string;
+  supplementaryPhoto?: { file: string; source: string };
   mapQuery?: string;
   source?: string;
-  manager?: { name: string; url: string };
   protectedArea?: boolean;
   text: Record<Lang, Details>;
 };
@@ -71,7 +71,7 @@ export const attractions: Attraction[] = [
     }
   },
   {
-    slug: 'pedra-de-lume-salt-pans', localName: 'Salinas de Pedra de Lume', area: 'Pedra de Lume', image: 'Salinas - Pedra Lume.JPG', protectedArea: true,
+    slug: 'pedra-de-lume-salt-pans', source: 'https://ipc.cv/cv/monumento-e-sitio/salinas-de-pedra-de-lume-patrimonio-nacional/', localName: 'Salinas de Pedra de Lume', area: 'Pedra de Lume', image: 'Salinas - Pedra Lume.JPG', protectedArea: true,
     text: {
       zh: ['佩德拉德卢梅盐田', '旧盐场坐落在火山口内。浅盐池、田埂与环形山壁同框，能看出采盐场如何利用低洼地形。', '从埃斯帕戈斯向东乘车，定位盐场游客入口。购票条件和盐水浴安排看入口公告。', '经入口通道进入火山口；沿访客路线看盐池和山壁；再回入口。', '用广角把近处方形盐池和弧形火山口边缘拍进同一画面。'],
       en: ['Pedra de Lume Salt Pans', 'A former saltworks occupies a volcanic crater. The shallow pans and encircling slopes show how salt-making used the low ground.', 'Travel east from Espargos to the visitor entrance. Check the posted admission and salt-bathing arrangements there.', 'Take the entrance passage into the crater; follow the visitor route by the pans; return to the entrance.', 'Use a wide lens to frame the rectangular pans against the curved crater wall.'],
@@ -110,7 +110,7 @@ export const attractions: Attraction[] = [
     }
   },
   {
-    slug: 'espargos', localName: 'Espargos Centro', area: 'Espargos', image: 'Espargos Cabo Verde.jpg',
+    slug: 'espargos', source: 'https://www.caboverde-info.com/eng/Modern-Economy/Axes-of-the-Economy/TOURISM/Produto-Turistico-ver-Inventarios/Inventario-Municipio-do-Sal-2015#page=15', localName: 'Espargos Centro', area: 'Espargos', mapQuery: 'Câmara Municipal do Sal, Espargos, Cabo Verde', image: 'Espargos Cabo Verde.jpg',
     text: {
       zh: ['埃斯帕戈斯市中心', '萨尔岛首府位于内陆。市中心适合看彩色立面、街道交会处与背后的山坡。', '从圣玛丽亚沿岛上主路向北乘车，在埃斯帕戈斯中心下车。', '从中心街区出发；在步行街道看低层立面；回到原下车点。', '从公共街道向山坡取景，把前景的彩色房屋和远处山势放在一起。'],
       en: ['Central Espargos', 'Sal’s inland capital offers colourful façades, street junctions and a hillside backdrop in its central blocks.', 'Travel north from Santa Maria along the island’s main road and get out in central Espargos.', 'Start in the central blocks; follow the pedestrian streets past low-rise façades; return to your drop-off point.', 'Frame the colourful houses against the hill from a public street.'],
@@ -141,8 +141,8 @@ export const attractions: Attraction[] = [
   {
     slug: 'serra-negra-reserve', localName: 'Reserva Natural da Serra Negra', area: 'Costa sudeste do Sal',
     image: '', photoPage: 'https://www.projectbiodiversity.org/protected-areas',
+    supplementaryPhoto: { file: 'serra-negra-coast.webp', source: 'https://mytravelphotoguide.blogspot.com/2011/06/sal-cape-verde-serra-negra-iv.html' },
     protectedArea: true, source: 'https://www.governo.cv/documentos/bo-no30-i-serie-conselho-de-ministros-decreto-regulamentar-no13-2022-procede-a-primeira-alteracao-ao-decreto-regulamentar-n-o-13-2013-de-9-de-maio-que-aprova-a-delimitacao-da-reserva-natural-s/',
-    manager: { name: 'Direção Nacional do Ambiente · Project Biodiversity', url: 'https://www.projectbiodiversity.org/protected-areas' },
     text: {
       zh: ['塞拉内格拉自然保护区', '萨尔岛东南岸的低矮山脊与海岸平行。岩坡、古沙丘和潮间带共同构成保护区，海滩是赤蠵龟的重要产卵地。', '在圣玛丽亚与当地导游约好接送和当天可走的观景停靠点。地图标注保护区位置，现场沿标识通行。', '从约定的观景停靠点下车；沿开放范围看山脊与海岸；回到原停靠点集合。', '从允许停留的观景点横拍，留下近处岩坡与远处海湾的轮廓。'],
       en: ['Serra Negra Nature Reserve', 'A low ridge runs parallel to Sal’s southeast coast. Rocky slopes, fossil dunes and intertidal habitats shape the reserve, where beaches provide important loggerhead nesting habitat.', 'Arrange pickup from Santa Maria and an accessible viewpoint stop with a local guide. The map locates the reserve; follow signs on the ground.', 'Start at the agreed viewpoint stop; view the ridge and shore from the open area; return to the same stop.', 'From an authorized viewpoint, frame the foreground rocks and the curve of the bay in a horizontal shot.'],
@@ -156,8 +156,8 @@ export const attractions: Attraction[] = [
   },
   {
     slug: 'murdeira-bay', localName: 'Baía da Murdeira', area: 'Murdeira', image: 'Rock pools at Murdeira, Sal, Cape Verde.jpg',
+    supplementaryPhoto: { file: 'murdeira-bay-shore.webp', source: 'https://www.projectbiodiversity.org/protected-areas' },
     protectedArea: true, source: 'https://boe.incv.cv/Bulletins/Download/4608#page=19',
-    manager: { name: 'Direção Nacional do Ambiente · Project Biodiversity', url: 'https://www.projectbiodiversity.org/protected-areas' },
     text: {
       zh: ['穆尔代拉湾海洋保护区', '萨尔岛西南岸的弧形海湾比外侧海岸更受遮蔽。近岸礁池与湾内海水构成不同的观察环境，隔湾可看拉博德容科的山形。', '沿 EN-SL-01 到 Murdeira 村一侧，走村旁小海湾的开放通道，依入口标识通行。', '从村旁小海湾开始；沿开放岸段观察礁池和湾口；原路回到村侧通道。', '在干燥的岸边把近处岩石和隔湾山势拍进同一画面。'],
       en: ['Murdeira Bay Marine Reserve', 'The curved bay on Sal’s southwest coast offers shelter from the open Atlantic. Shore pools contrast with the wider bay, with Rabo de Junco rising across the water.', 'Take the EN-SL-01 to the Murdeira village side and follow the access signs to the small inlet by the village.', 'Start at the village inlet; examine shore pools and the bay mouth from the open shoreline; retrace your route to the access.', 'From dry ground, frame the near rocks against the far headland.'],

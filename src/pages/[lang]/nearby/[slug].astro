@@ -1,4 +1,7 @@
 ---
+import { editorial } from '../../../data/nearby-editorial';
+import { management, nextStop } from '../../../data/nearby-management';
+import { editorialLabels, managementLabels } from '../../../i18n/nearby-editorial';
 import { nearbyTips } from '../../../data/nearby-tips';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Footer from '../../../components/Footer.astro';
@@ -18,6 +21,10 @@ const { place } = Astro.props;
 const [name, introduction, arrival, walk, photo] = place.text[lang];
 const [nearby, about, facts, location, travel, route, photoLabel, reviews, maps, credit, source, protectedLabel, managementLabel, pier] = nearbyLabels[lang];
 const [access, advice, question, answer] = nearbyTips[place.slug][lang];
+const [background, observation, extraQuestion, extraAnswer] = editorial[place.slug][lang];
+const [historyLabel, featuresLabel, directionsLabel, nextLabel] = editorialLabels[lang];
+const manager = management[place.slug];
+const companion = attractions.find((item) => item.slug === nextStop[place.slug]);
 const practicalLabels = {
   zh: ['开放与费用', '游览与住宿建议', '常见问题'], en: ['Access and fees', 'Planning your visit and stay', 'Frequently asked questions'],
   pt: ['Acesso e preços', 'Dicas de visita e alojamento', 'Perguntas frequentes'], cri: ['Asésu y presu', 'Dika di vizita y alojamentu', 'Pergunta frikuenti'],
@@ -27,11 +34,6 @@ const practicalLabels = {
 const [accessLabel, adviceLabel, faqLabel] = practicalLabels[lang];
 const imagePath = `/gallery/nearby/${place.slug}.webp`;
 const directions = mapUrl(place);
-const manager = place.manager ?? (place.slug === 'palmeira-harbour'
-  ? { name: 'ENAPOR · Direcção do Porto da Palmeira', url: 'https://www.enapor.cv/page/porto-da-palmeira' }
-  : ['santa-maria-salt-pans', 'kite-beach'].includes(place.slug)
-    ? { name: 'Direção Nacional do Ambiente', url: 'https://sosturmac.iter.es/sitecontent/uploads/2021/09/Dossier_localizac_Aloj_Mod_0CO2_ENP_CV_DEF_PT.pdf#page=54' }
-    : undefined);
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'TouristAttraction',
@@ -64,7 +66,7 @@ const schema = {
           <p class="text-sm text-emerald">{place.area} · Sal · Cabo Verde</p>
           <h1 class="font-display text-4xl md:text-6xl mt-2">{name}</h1>
           <p class="mt-5 max-w-prose text-moss leading-relaxed">{introduction}</p>
-          <a class="inline-block mt-6 px-5 py-3 rounded-full bg-emerald text-white" href={directions}>{maps}</a>
+          <a class="inline-block mt-6 px-5 py-3 rounded-full bg-emerald text-white" href={directions}>{maps} · {name}</a>
         </div>
         <figure>
           <img class="aspect-[4/3] w-full rounded-3xl object-cover" src={imagePath} alt={name} fetchpriority="high" />
@@ -75,9 +77,17 @@ const schema = {
     <div class="bg-mist">
       <article class="max-w-4xl mx-auto px-6 py-12 md:py-16 space-y-9 leading-relaxed">
         <section>
-          <h2 class="font-display text-3xl mb-3">{about}</h2>
+          <h2 class="font-display text-3xl mb-3">{about} · {name}</h2>
           <p>{place.localName} · {place.area}, Sal</p>
-          {manager && <p class="mt-2">{managementLabel} · <a class="underline" href={manager.url}>{manager.name}</a></p>}
+          <div class="mt-4 rounded-2xl bg-white p-5">
+            <h3 class="font-semibold">{managementLabel}</h3>
+            <dl class="mt-2">
+              <dt class="text-sm text-moss">{managementLabels[lang][manager.role]}</dt>
+              <dd><a class="underline" href={manager.url}>{manager.name}</a></dd>
+            </dl>
+          </div>
+          <h3 class="mt-5 font-semibold">{historyLabel}</h3>
+          <p class="mt-1">{background}</p>
           <p class="mt-2"><a class="underline" href={place.source ?? (place.protectedArea ? protectedAreas : tourism)}>{place.protectedArea ? protectedLabel : source}</a></p>
         </section>
         <section>
@@ -96,6 +106,10 @@ const schema = {
           <p>{arrival}</p>
         </section>
         <section>
+          <h2 class="font-display text-3xl mb-3">{featuresLabel}</h2>
+          <p>{observation}</p>
+        </section>
+        <section>
           <h2 class="font-display text-3xl mb-3">{route}</h2>
           <ol class="list-decimal pl-6 space-y-1">
             {walk.replace(/[。.]$/, '').split(/[;；]/).map((step) => <li>{step.trim()}</li>)}
@@ -104,6 +118,13 @@ const schema = {
         <section>
           <h2 class="font-display text-3xl mb-3">{photoLabel}</h2>
           <p>{photo}</p>
+          {place.supplementaryPhoto && <figure class="mt-4">
+            <img class="w-full max-h-96 rounded-2xl object-cover" loading="lazy"
+                 src={`/gallery/nearby/${place.supplementaryPhoto.file}`} alt={name} />
+            <figcaption class="mt-2 text-xs text-moss">
+              <a class="underline" href={place.supplementaryPhoto.source}>{credit}</a>
+            </figcaption>
+          </figure>}
         </section>
         <section>
           <h2 class="font-display text-3xl mb-3">{reviews}</h2>
@@ -111,10 +132,23 @@ const schema = {
         </section>
         <section>
           <h2 class="font-display text-3xl mb-3">{faqLabel}</h2>
-          <details class="rounded-2xl bg-white p-5">
-            <summary class="cursor-pointer font-semibold">{question}</summary>
-            <p class="mt-2">{answer}</p>
-          </details>
+          <div class="space-y-3">
+            {[[question, answer], [extraQuestion, extraAnswer]].map(([prompt, reply]) => (
+              <details class="rounded-2xl bg-white p-5">
+                <summary class="cursor-pointer font-semibold">{prompt}</summary>
+                <p class="mt-2">{reply}</p>
+              </details>
+            ))}
+            {companion && <details class="rounded-2xl bg-white p-5">
+              <summary class="cursor-pointer font-semibold">{nextLabel}</summary>
+              <p class="mt-2"><a class="underline" href={`/${lang}/nearby/${companion.slug}/`}>{companion.text[lang][0]}</a></p>
+            </details>}
+          </div>
+        </section>
+        <section>
+          <h2 class="font-display text-3xl mb-3">{directionsLabel}</h2>
+          <p>{place.localName}, {place.area}, Sal, Cabo Verde</p>
+          <a class="underline" href={directions}>{maps} · {name}</a>
         </section>
       </article>
     </div>
